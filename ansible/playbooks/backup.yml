@@ -1,0 +1,11 @@
+---
+- name: Sauvegarde de l'application SAE 5.02
+  hosts: manager
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Lancer les tâches de sauvegarde
+      ansible.builtin.include_role:
+        name: backup
+        tasks_from: backup

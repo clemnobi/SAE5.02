@@ -1,0 +1,66 @@
+services:
+
+  CT-manager:
+    image: sae502-manager:latest
+    build:
+      context: .
+      dockerfile: docker/manager.Dockerfile
+    container_name: CT-manager
+    hostname: CT-manager
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+      - manager_ssh:/root/.ssh
+    command: ["sh", "-c", "tail -f /dev/null"]
+    networks:
+      infra_sae502:
+        ipv4_address: 172.28.52.10
+    depends_on:
+      - CT-app
+      - CT-backup
+
+  CT-app:
+    image: sae502-app:latest
+    build:
+      context: ./app
+    container_name: CT-app
+    hostname: CT-app
+    restart: unless-stopped
+    volumes:
+      - app_data:/data
+    expose:
+      - "5000"
+    networks:
+      infra_sae502:
+        ipv4_address: 172.28.52.20
+
+  CT-backup:
+    image: sae502-backup:latest
+    build:
+      context: .
+      dockerfile: docker/backup.Dockerfile
+    container_name: CT-backup
+    hostname: CT-backup
+    restart: unless-stopped
+    volumes:
+      - backup_data:/backups
+    expose:
+      - "22"
+    networks:
+      infra_sae502:
+        ipv4_address: 172.28.52.30
+
+volumes:
+  app_data:
+  backup_data:
+  manager_ssh:
+
+networks:
+  infra_sae502:
+    name: infra_sae502
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.52.0/24
+          gateway: 172.28.52.1

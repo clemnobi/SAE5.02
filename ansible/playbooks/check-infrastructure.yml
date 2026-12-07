@@ -1,0 +1,10 @@
+---
+- name: Vérification de l'infrastructure SAE 5.02
+  hosts: manager
+  connection: local
+  gather_facts: false
+
+  roles:
+    - common
+    - app
+    - backup
