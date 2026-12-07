@@ -1,0 +1,20 @@
+---
+- name: Vérifier le conteneur CT-backup
+  community.docker.docker_container_info:
+    name: CT-backup
+  register: backup_info
+
+- name: Vérifier que CT-backup est démarré
+  ansible.builtin.assert:
+    that:
+      - backup_info.exists
+      - backup_info.container.State.Running
+    success_msg: "CT-backup fonctionne correctement"
+    fail_msg: "CT-backup est arrêté ou introuvable"
+
+- name: Vérifier le répertoire de sauvegarde
+  ansible.builtin.command:
+    cmd: docker exec CT-backup test -d /backups
+  changed_when: false
+
+

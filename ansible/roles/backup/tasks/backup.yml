@@ -1,0 +1,9 @@
+---
+- name: Exécuter le script de sauvegarde
+  ansible.builtin.command:
+    cmd: bash /workspace/scripts/backup.sh
+  register: backup_result
+
+- name: Afficher le résultat de la sauvegarde
+  ansible.builtin.debug:
+    var: backup_result.stdout

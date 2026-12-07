@@ -1,0 +1,24 @@
+---
+- name: Vérifier le conteneur CT-app
+  community.docker.docker_container_info:
+    name: CT-app
+  register: app_info
+
+- name: Vérifier que CT-app est démarré
+  ansible.builtin.assert:
+    that:
+      - app_info.exists
+      - app_info.container.State.Running
+    success_msg: "CT-app fonctionne correctement"
+    fail_msg: "CT-app est arrêté ou introuvable"
+
+- name: Vérifier la disponibilité de Flask
+  ansible.builtin.uri:
+    url: http://172.28.52.20:5000/health
+    method: GET
+    status_code: 200
+  register: app_health
+
+- name: Afficher l'état de l'application
+  ansible.builtin.debug:
+    msg: "Application Flask : {{ app_health.json.status }} - Base SQLite : {{ app_health.json.database }}"

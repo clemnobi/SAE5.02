@@ -1,0 +1,8 @@
+---
+- name: Vérifier la connexion au moteur Docker
+  community.docker.docker_host_info:
+  register: docker_info
+
+- name: Afficher la version du moteur Docker
+  ansible.builtin.debug:
+    msg: "Docker version : {{ docker_info.host_info.ServerVersion }}"
