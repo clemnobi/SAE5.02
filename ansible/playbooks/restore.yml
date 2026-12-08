@@ -1,0 +1,14 @@
+---
+- name: Restauration de l'application SAE 5.02
+  hosts: manager
+  connection: local
+  gather_facts: false
+
+  vars:
+    backup_file: "app_20261207_095218.db"
+
+  tasks:
+    - name: Lancer les tâches de restauration
+      ansible.builtin.include_role:
+        name: backup
+        tasks_from: restore
