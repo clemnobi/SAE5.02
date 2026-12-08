@@ -1,0 +1,37 @@
+---
+- name: Vérifier que le fichier de sauvegarde existe
+  ansible.builtin.command:
+    cmd: docker exec CT-backup test -f /backups/{{ backup_file }}
+  changed_when: false
+
+- name: Arrêter CT-app avant la restauration
+  community.docker.docker_container:
+    name: CT-app
+    state: stopped
+
+- name: Récupérer la sauvegarde dans CT-manager
+  ansible.builtin.command:
+    cmd: docker cp CT-backup:/backups/{{ backup_file }} /tmp/app_restore.db
+
+- name: Restaurer la base SQLite dans CT-app
+  ansible.builtin.command:
+    cmd: docker cp /tmp/app_restore.db CT-app:/data/app.db
+
+- name: Redémarrer CT-app
+  community.docker.docker_container:
+    name: CT-app
+    state: started
+
+- name: Vérifier que Flask fonctionne après restauration
+  ansible.builtin.uri:
+    url: http://172.28.52.20:5000/health
+    method: GET
+    status_code: 200
+  register: restore_health
+  retries: 10
+  delay: 2
+  until: restore_health.status == 200
+
+- name: Afficher le résultat de la restauration
+  ansible.builtin.debug:
+    msg: "Restauration terminée : {{ restore_health.json.status }}"
